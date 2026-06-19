@@ -1,0 +1,20 @@
+{"_e":"root:init","_t":1780393779922,"format":"v0-jsonl","version":"56.1.13"}
+{"_e":"env:mode","_t":1780393779923,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1780393779927,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1780393780338,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1780393781087,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1780393786692,"atlas":false,"workers":6,"host":"::1","port":8082}
+{"_e":"root:init","_t":1780394117447,"format":"v0-jsonl","version":"56.1.13"}
+{"_e":"env:mode","_t":1780394117457,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1780394117469,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1780394118393,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1780394119852,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1780394130912,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"root:init","_t":1780394337243,"format":"v0-jsonl","version":"56.1.13"}
+{"_e":"env:mode","_t":1780394337246,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1780394337254,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1780394337935,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1780394339033,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:instantiate","_t":1780394350139,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1780394568225,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:client_log","_t":1780394593093,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}

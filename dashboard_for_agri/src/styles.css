@@ -1,0 +1,905 @@
+:root {
+  /*
+    HUONG DAN CHINH MAU DASHBOARD
+    - Day la khu vuc nen sua dau tien khi ban muon doi tone mau tong the.
+    - Cac bien bat dau bang -- duoc dung lai o nhieu cho ben duoi.
+    - Doi mau o day se anh huong den panel, vien, chu phu, icon va duong data.
+  */
+  color-scheme: dark;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background: #04100b;
+  color: #7cff9d;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  /* Nen cac khung lon nhu graph, inspector, timeline. So cuoi trong rgba la do trong suot: 0 rat trong, 1 dac hoan toan. */
+  --panel: rgba(2, 12, 8, 0.46);
+  --panel-strong: rgba(2, 14, 9, 0.62);
+
+  /* Mau vien ke cua cac khung, node, button. Tang alpha neu muon vien ro hon. */
+  --line: rgba(20, 85, 250, 0.24);
+
+  /* Mau chu phu: label nho, subtitle, timestamp. */
+  --text-main: #7cff9d;  /* Mau chu chinh green light, khong phai mau trang. */
+  --text-bright: #39ff88; /* Mau chu noi bat: heading, so lieu, ten node. */
+  --text-glow: rgba(57, 255, 136, 0.58); /* Do choi cua chu, tang alpha neu muon choi hon. */
+  --muted: #8cffaa;
+
+  /* Cac mau nhan chinh cua dashboard. */
+  --cyan: #38e8d2;    /* sensor / telemetry / icon xanh cyan */
+  --blue: #38bdf8;    /* mau phu neu can them sac xanh bien */
+  --violet: #8bdec0;  /* mau phu cho tone nhe */
+  --magenta: #34d399; /* hien dang dung nhu xanh AI phu, co the doi thanh tim/hong neu muon */
+  --green: #2ee66f;   /* mau chu dao: AI, node active, nut, glow */
+  --orange: #f4c430;  /* fallback/canh bao/command */
+  --red: #ef4444;     /* loi/error */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  /*
+    NEN DASHBOARD
+    - .dashboard-video-bg la video nen chinh.
+    - image.png khong dat o day nua; anh nay chi dung cho .graph-panel ben duoi.
+    - Hai linear-gradient phia tren la lop phu toi nhe tren nen tong the.
+  */
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  color: var(--text-main);
+  background:
+    linear-gradient(120deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.08) 48%, rgba(0, 0, 0, 0.22)),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.24));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 190px;
+  gap: 14px;
+  padding: 14px;
+  overflow: hidden;
+}
+
+.dashboard-video-bg {
+  /*
+    VIDEO BACKGROUND
+    - position: fixed giup video khong chiem layout va luon phu full man hinh.
+    - z-index: -2 dua video ra sau toan bo dashboard.
+    - object-fit: cover giup video phu kin nhu background-size: cover.
+    - opacity/filter dung de chinh do ro, sang/toi cua video.
+  */
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  opacity: 1;
+  filter: brightness(0.95) saturate(1.05);
+  pointer-events: none;
+}
+
+.app-shell > :not(.dashboard-video-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell p,
+.app-shell span,
+.app-shell strong,
+.app-shell li,
+.app-shell pre,
+.app-shell button {
+  color: inherit;
+}
+
+.topbar {
+  /* Thanh header tren cung. Doi rgba o background neu muon header trong hon/toi hon. */
+  min-height: 74px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(2, 16, 10, 0.7), rgba(2, 12, 8, 0.58));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+.brand,
+.status-strip,
+.status-pill,
+.stream-button,
+.timeline-head,
+.inspector-header,
+.node-topline {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: 12px;
+  min-width: 310px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: var(--cyan);
+  border: 1px solid rgba(56, 232, 210, 0.42);
+  background: rgba(46, 230, 111, 0.1);
+  box-shadow: 0 0 22px rgba(46, 230, 111, 0.16);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--text-bright);
+  text-shadow:
+    0 0 10px var(--text-glow),
+    0 0 22px rgba(56, 232, 210, 0.18);
+}
+
+.brand p,
+.status-pill span,
+.graph-toolbar span,
+.timeline-head span,
+.metric span,
+.inspector-header span {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-shadow: 0 0 7px rgba(46, 230, 111, 0.2);
+}
+
+.status-strip {
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-pill,
+.stream-button {
+  /* Cac o trang thai tren topbar: Stream, Device, AI Route, Control. */
+  height: 38px;
+  border: 1px solid var(--line);
+  background: rgba(2, 14, 9, 0.54);
+  padding: 0 12px;
+  gap: 8px;
+  color: var(--text-main);
+}
+
+.status-pill strong {
+  font-size: 12px;
+  white-space: nowrap;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.tone-green svg,
+.tone-green strong {
+  /* Mau chu/icon cho trang thai dang tot, vi du Gemini AI. */
+  color: var(--green);
+}
+
+.tone-cyan svg,
+.tone-cyan strong {
+  /* Mau chu/icon cho thiet bi hoac telemetry. */
+  color: var(--cyan);
+}
+
+.tone-violet svg,
+.tone-violet strong {
+  color: var(--violet);
+}
+
+.tone-amber svg,
+.tone-amber strong {
+  /* Mau chu/icon cho fallback, canh bao, control command. */
+  color: var(--orange);
+}
+
+.stream-button {
+  cursor: pointer;
+  color: var(--text-bright);
+  text-shadow: 0 0 9px var(--text-glow);
+}
+
+.stream-button:hover {
+  border-color: rgba(46, 230, 111, 0.55);
+  background: rgba(12, 54, 31, 0.9);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.graph-panel,
+.inspector,
+.trace-timeline {
+  /* Ba khung lon cua dashboard. Nen lay tu --panel o :root. */
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.graph-panel {
+  /*
+    ANH NEN RIENG CHO KHU VUC SO DO PIPELINE
+    - image.png chi hien trong khung graph-panel nhu hinh ban chup.
+    - Muon anh ro hon: giam alpha cua 2 linear-gradient, vi du 0.50 -> 0.25.
+    - Muon node/day noi de doc hon: tang alpha, vi du 0.50 -> 0.65.
+  */
+  height: 100%;
+  min-height: 0;
+  background:
+    linear-gradient(120deg, rgba(0, 8, 5, 0.5), rgba(0, 12, 8, 0.34) 48%, rgba(0, 8, 5, 0.52)),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.42)),
+    url("../image.png") center / cover no-repeat;
+}
+
+.graph-panel::before,
+.inspector::before,
+.trace-timeline::before {
+  /*
+    Luoi cham/ke mo tren panel.
+    Neu muon nen sach va anh ro hon: giam alpha trong rgba hoac xoa background o day.
+  */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(183, 255, 202, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(183, 255, 202, 0.018) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.graph-toolbar {
+  position: absolute;
+  z-index: 8;
+  top: 14px;
+  left: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, auto));
+  gap: 8px;
+}
+
+.layout-toolbar {
+  position: absolute;
+  z-index: 8;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 520px;
+}
+
+.drag-hint,
+.layout-button {
+  /* Toolbar tren graph: drag hint, save layout, reset. */
+  min-height: 34px;
+  border: 1px solid rgba(122, 172, 212, 0.2);
+  background: rgba(2, 12, 8, 0.5);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  color: #bfd8c7;
+  font-size: 12px;
+}
+
+.drag-hint svg {
+  color: var(--cyan);
+}
+
+.layout-button {
+  cursor: pointer;
+}
+
+.layout-button:hover {
+  border-color: rgba(46, 230, 111, 0.55);
+  color: var(--text-bright);
+  background: rgba(5, 30, 18, 0.68);
+}
+
+.layout-button svg {
+  color: var(--green);
+}
+
+.graph-toolbar div {
+  /* Ba o thong tin Trace / Stage / Latency. */
+  min-width: 126px;
+  border: 1px solid rgba(122, 172, 212, 0.2);
+  background: rgba(2, 12, 8, 0.5);
+  padding: 8px 10px;
+}
+
+.graph-toolbar strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-bright);
+  font-size: 13px;
+  text-shadow:
+    0 0 9px var(--text-glow),
+    0 0 18px rgba(46, 230, 111, 0.18);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.react-flow {
+  background: transparent;
+  width: 100%;
+  height: 100%;
+}
+
+.react-flow__pane {
+  cursor: grab;
+}
+
+.react-flow__pane:active {
+  cursor: grabbing;
+}
+
+.react-flow__node {
+  cursor: move;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid rgba(122, 172, 212, 0.18);
+  background: rgba(3, 12, 8, 0.58) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+}
+
+.react-flow__edge-textbg {
+  fill: rgba(3, 12, 8, 0.62);
+}
+
+.react-flow__edge-text {
+  fill: #b6d8bd;
+  font-size: 11px;
+}
+
+.floating-edge.edge-telemetry {
+  stroke: var(--cyan);
+}
+
+.floating-edge.edge-ai {
+  stroke: var(--green);
+}
+
+.floating-edge.edge-command {
+  stroke: var(--orange);
+}
+
+.floating-edge.edge-actuator {
+  stroke: #bbf7d0;
+}
+
+.floating-edge {
+  stroke-linecap: round;
+  opacity: 0.58;
+  transition: stroke-width 160ms ease, filter 160ms ease, opacity 160ms ease;
+}
+
+.edge-active {
+  opacity: 0.95;
+  filter: drop-shadow(0 0 10px currentColor);
+}
+
+.edge-flow-stream {
+  /*
+    DONG CHAY SINH DONG TREN DAY NOI
+    - Lop nay nam de len day noi chinh va chay lien tuc.
+    - stroke-dasharray dieu khien do dai vet sang.
+    - animation-duration cang nho thi chay cang nhanh.
+  */
+  pointer-events: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 4 18;
+  stroke-dashoffset: 0;
+  fill: none;
+  opacity: 0.86;
+  animation: edge-flow-run 1.65s linear infinite;
+  mix-blend-mode: screen;
+}
+
+.edge-flow-stream-telemetry {
+  stroke: var(--cyan);
+  filter: drop-shadow(0 0 8px var(--cyan));
+}
+
+.edge-flow-stream-ai {
+  stroke: var(--green);
+  filter: drop-shadow(0 0 9px var(--green));
+}
+
+.edge-flow-stream-command {
+  stroke: var(--orange);
+  filter: drop-shadow(0 0 9px var(--orange));
+}
+
+.edge-flow-stream-actuator {
+  stroke: #bbf7d0;
+  filter: drop-shadow(0 0 8px #bbf7d0);
+}
+
+.edge-flow-stream-active {
+  stroke-width: 5;
+  stroke-dasharray: 8 14;
+  opacity: 1;
+  animation-duration: 0.62s;
+}
+
+@keyframes edge-flow-run {
+  to {
+    stroke-dashoffset: -72;
+  }
+}
+
+.edge-light-beam {
+  pointer-events: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 28 240;
+  stroke-dashoffset: 268;
+  fill: none;
+  opacity: 0;
+  animation: edge-beam-run 0.9s ease-out both;
+}
+
+.edge-light-beam-telemetry {
+  stroke: var(--cyan);
+  filter: drop-shadow(0 0 13px var(--cyan));
+}
+
+.edge-light-beam-ai {
+  stroke: var(--green);
+  filter: drop-shadow(0 0 14px var(--green));
+}
+
+.edge-light-beam-command {
+  stroke: var(--orange);
+  filter: drop-shadow(0 0 14px var(--orange));
+}
+
+.edge-light-beam-actuator {
+  stroke: #bbf7d0;
+  filter: drop-shadow(0 0 13px #bbf7d0);
+}
+
+@keyframes edge-beam-run {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 268;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+.edge-label {
+  position: absolute;
+  padding: 2px 6px;
+  border: 1px solid rgba(122, 172, 212, 0.16);
+  background: rgba(3, 12, 8, 0.62);
+  color: var(--text-main);
+  text-shadow: 0 0 8px rgba(46, 230, 111, 0.35);
+  font-size: 10px;
+  line-height: 1.2;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.edge-label-telemetry {
+  color: #9defff;
+}
+
+.edge-label-ai {
+  color: #b8ffc9;
+}
+
+.edge-label-command {
+  color: var(--text-bright);
+}
+
+.edge-label-actuator {
+  color: #d7ffe1;
+}
+
+.pipeline-node {
+  width: 188px;
+  min-height: 96px;
+  padding: 12px;
+  border: 1px solid rgba(139, 206, 156, 0.27);
+  background: linear-gradient(180deg, rgba(4, 23, 14, 0.72), rgba(2, 12, 8, 0.66));
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.pipeline-node:hover,
+.status-active,
+.status-ok {
+  border-color: rgba(46, 230, 111, 0.62);
+  box-shadow:
+    0 0 28px rgba(46, 230, 111, 0.18),
+    0 18px 32px rgba(0, 0, 0, 0.34);
+}
+
+.status-warning {
+  border-color: rgba(245, 158, 11, 0.72);
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.18);
+}
+
+.status-error {
+  border-color: rgba(239, 68, 68, 0.72);
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.16);
+}
+
+.node-esp {
+  border-color: rgba(56, 232, 210, 0.4);
+}
+
+.node-gemini {
+  border-color: rgba(46, 230, 111, 0.42);
+}
+
+.node-fuzzy {
+  border-color: rgba(245, 158, 11, 0.38);
+}
+
+.node-mqttOut {
+  border-color: rgba(34, 197, 94, 0.38);
+}
+
+.node-topline {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.node-icon {
+  color: var(--cyan);
+}
+
+.node-status {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  text-shadow: 0 0 7px rgba(46, 230, 111, 0.24);
+}
+
+.node-title {
+  margin-top: 11px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-bright);
+  text-shadow:
+    0 0 10px var(--text-glow),
+    0 0 20px rgba(46, 230, 111, 0.16);
+}
+
+.node-summary {
+  min-height: 30px;
+  margin-top: 8px;
+  color: var(--text-main);
+  font-size: 12px;
+  line-height: 1.35;
+  text-shadow: 0 0 8px rgba(46, 230, 111, 0.26);
+}
+
+.flow-handle {
+  width: 7px;
+  height: 7px;
+  background: var(--text-bright);
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.edge-packet {
+  pointer-events: none;
+}
+
+.edge-packet-telemetry {
+  fill: var(--cyan);
+  filter: drop-shadow(0 0 9px var(--cyan));
+}
+
+.edge-packet-ai {
+  fill: var(--green);
+  filter: drop-shadow(0 0 10px var(--green));
+}
+
+.edge-packet-command {
+  fill: var(--orange);
+  filter: drop-shadow(0 0 10px var(--orange));
+}
+
+.edge-packet-actuator {
+  fill: #bbf7d0;
+  filter: drop-shadow(0 0 10px #bbf7d0);
+}
+
+.inspector {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: 16px;
+  gap: 14px;
+  min-width: 0;
+}
+
+.inspector-header {
+  position: relative;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inspector-header h2 {
+  margin: 4px 0 0;
+  font-size: 21px;
+  letter-spacing: 0;
+  color: var(--text-bright);
+  text-shadow:
+    0 0 11px var(--text-glow),
+    0 0 24px rgba(56, 232, 210, 0.16);
+}
+
+.inspector-header svg {
+  color: var(--cyan);
+}
+
+.metric-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric {
+  border: 1px solid rgba(122, 172, 212, 0.18);
+  background: rgba(2, 12, 8, 0.48);
+  padding: 10px;
+  min-width: 0;
+}
+
+.metric strong {
+  display: block;
+  min-height: 20px;
+  margin-top: 5px;
+  color: var(--text-bright);
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 0 9px var(--text-glow),
+    0 0 18px rgba(46, 230, 111, 0.18);
+}
+
+.detail-section {
+  position: relative;
+  min-height: 0;
+}
+
+.detail-section h3 {
+  margin: 0 0 8px;
+  color: var(--text-bright);
+  font-size: 13px;
+  text-transform: uppercase;
+  text-shadow: 0 0 9px var(--text-glow);
+}
+
+.json-block {
+  max-height: 310px;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(122, 172, 212, 0.18);
+  background: rgba(1, 8, 5, 0.56);
+  color: var(--text-main);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  text-shadow: 0 0 7px rgba(46, 230, 111, 0.28);
+}
+
+.debug-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.debug-list li {
+  border-left: 2px solid rgba(46, 230, 111, 0.58);
+  background: rgba(2, 12, 8, 0.48);
+  padding: 9px 10px;
+  color: var(--text-main);
+  font-size: 12px;
+  line-height: 1.4;
+  text-shadow: 0 0 8px rgba(46, 230, 111, 0.24);
+}
+
+.trace-timeline {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 12px 14px;
+}
+
+.timeline-head {
+  position: relative;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.timeline-head strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-bright);
+  font-size: 13px;
+  text-shadow: 0 0 9px var(--text-glow);
+}
+
+.timeline-head svg {
+  color: var(--green);
+}
+
+.timeline-list {
+  position: relative;
+  overflow: auto;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 88px minmax(160px, 1fr) minmax(150px, 220px) 70px;
+  align-items: center;
+  min-height: 30px;
+  border: 1px solid rgba(122, 172, 212, 0.14);
+  background: rgba(2, 12, 8, 0.46);
+  padding: 0 10px;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.row-warning {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.row-error {
+  border-color: rgba(239, 68, 68, 0.42);
+}
+
+.timeline-time,
+.timeline-trace,
+.timeline-latency {
+  color: var(--muted);
+  text-shadow: 0 0 7px rgba(46, 230, 111, 0.2);
+}
+
+.timeline-stage {
+  color: var(--text-bright);
+  font-weight: 650;
+  text-shadow: 0 0 9px var(--text-glow);
+}
+
+.timeline-latency {
+  text-align: right;
+}
+
+@media (max-width: 1180px) {
+  .app-shell {
+    grid-template-rows: auto minmax(720px, 1fr) 220px;
+    overflow: auto;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-panel {
+    min-height: 620px;
+  }
+
+  .inspector {
+    min-height: 520px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 10px;
+    grid-template-rows: auto minmax(660px, 1fr) 260px;
+  }
+
+  .topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .status-strip {
+    justify-content: flex-start;
+  }
+
+  .graph-toolbar {
+    grid-template-columns: 1fr;
+    max-width: calc(100% - 28px);
+  }
+
+  .layout-toolbar {
+    top: 150px;
+    left: 14px;
+    right: 14px;
+    justify-content: flex-start;
+  }
+
+  .graph-panel {
+    min-height: 560px;
+  }
+
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-row {
+    grid-template-columns: 72px minmax(130px, 1fr) 62px;
+  }
+
+  .timeline-trace {
+    display: none;
+  }
+}
